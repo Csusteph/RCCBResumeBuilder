@@ -1,0 +1,651 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reyes Coca-Cola Bottling — Resume Builder</title>
+<style>
+  :root{
+    --red:#C8102E;
+    --red-dark:#8B0A1A;
+    --red-soft:#FBE9EB;
+    --paper:#FFF8F6;
+    --ink:#1F1F1F;
+    --gray:#6B6B6B;
+    --line:#E8D9D6;
+    --gold:#F5A623;
+    --gold-soft:#FFF6E3;
+    --ok:#1E7B3C;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:Helvetica,Arial,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    font-size:18px;
+    line-height:1.5;
+  }
+  /* ---------- Top bar ---------- */
+  .topbar{
+    background:var(--red);
+    color:#fff;
+    padding:14px 20px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand-badge{
+    width:44px;height:44px;border-radius:50%;
+    background:#fff;color:var(--red);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:13px;letter-spacing:.5px;
+    border:3px solid rgba(255,255,255,.6);
+    flex:0 0 44px;
+  }
+  .brand h1{font-size:17px;font-weight:900;letter-spacing:.4px;line-height:1.15}
+  .brand small{display:block;font-weight:400;font-size:12px;opacity:.9;letter-spacing:1.5px;text-transform:uppercase}
+  .topbar .tagline{font-size:13px;opacity:.9;font-style:italic;display:none}
+  @media(min-width:700px){.topbar .tagline{display:block}}
+
+  /* ---------- Bottle-cap step tracker (signature) ---------- */
+  .caps{
+    display:flex;justify-content:center;gap:14px;
+    padding:18px 12px 6px;flex-wrap:wrap;
+  }
+  .cap{
+    width:54px;display:flex;flex-direction:column;align-items:center;gap:5px;
+    cursor:default;
+  }
+  .cap .disc{
+    width:42px;height:42px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:16px;
+    color:var(--red);
+    background:
+      repeating-conic-gradient(var(--red) 0 6deg, #fff 6deg 12deg);
+    position:relative;
+  }
+  .cap .disc::after{
+    content:attr(data-n);
+    position:absolute;inset:5px;border-radius:50%;
+    background:#fff;border:2px solid var(--red);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .cap.done .disc::after{background:var(--red);color:#fff;border-color:var(--red);content:"✓"}
+  .cap.now .disc::after{background:var(--red);color:#fff;border-color:var(--red-dark)}
+  .cap .lbl{font-size:11px;font-weight:700;color:var(--gray);text-align:center;letter-spacing:.3px;text-transform:uppercase}
+  .cap.now .lbl{color:var(--red)}
+
+  /* ---------- Card / layout ---------- */
+  .wrap{max-width:760px;margin:0 auto;padding:10px 16px 110px}
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:14px;
+    padding:26px 22px;box-shadow:0 2px 10px rgba(139,10,26,.05);
+  }
+  .eyebrow{
+    color:var(--red);font-weight:900;font-size:13px;letter-spacing:2.5px;
+    text-transform:uppercase;margin-bottom:6px;
+  }
+  h2{font-size:30px;font-weight:900;letter-spacing:-.5px;line-height:1.15;margin-bottom:8px}
+  .help{color:var(--gray);font-size:16px;margin-bottom:20px}
+
+  label{display:block;font-weight:700;font-size:16px;margin:18px 0 6px}
+  label .opt{font-weight:400;color:var(--gray);font-size:14px}
+  input[type=text],input[type=email],input[type=tel],textarea,select{
+    width:100%;font:inherit;font-size:18px;color:var(--ink);
+    padding:13px 14px;border:2px solid var(--line);border-radius:10px;
+    background:#fff;
+  }
+  input:focus,textarea:focus,select:focus{outline:3px solid var(--red-soft);border-color:var(--red)}
+  textarea{min-height:110px;resize:vertical}
+  .hint{font-size:14px;color:var(--gray);margin-top:5px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  @media(max-width:560px){.row2{grid-template-columns:1fr}}
+
+  /* ---------- Buttons ---------- */
+  button{font:inherit;cursor:pointer;border:none;border-radius:12px}
+  .btn{
+    background:var(--red);color:#fff;font-weight:900;font-size:19px;
+    padding:15px 26px;letter-spacing:.3px;
+  }
+  .btn:hover{background:var(--red-dark)}
+  .btn:disabled{opacity:.5;cursor:wait}
+  .btn-ghost{
+    background:#fff;color:var(--red);border:2px solid var(--red);
+    font-weight:700;font-size:17px;padding:13px 22px;
+  }
+  .btn-ghost:hover{background:var(--red-soft)}
+  .btn-ai{
+    background:var(--gold-soft);color:#7A5200;border:2px solid var(--gold);
+    font-weight:700;font-size:16px;padding:11px 16px;border-radius:10px;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .btn-ai:hover{background:#FFEFC9}
+  .btn-ai:disabled{opacity:.6;cursor:wait}
+  .btn-link{background:none;color:var(--red);font-weight:700;text-decoration:underline;font-size:15px;padding:6px}
+  .nav{
+    display:flex;justify-content:space-between;gap:12px;margin-top:26px;
+    flex-wrap:wrap;
+  }
+  .nav .btn{flex:1;min-width:140px}
+  .nav .btn-ghost{flex:0 0 auto}
+
+  /* ---------- Chips ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+  .chip{
+    background:#fff;border:2px solid var(--line);border-radius:999px;
+    padding:10px 16px;font-size:16px;font-weight:600;color:var(--ink);
+  }
+  .chip:hover{border-color:var(--red)}
+  .chip.on{background:var(--red);border-color:var(--red);color:#fff}
+  .chip.on::before{content:"✓ "}
+
+  /* ---------- Job cards ---------- */
+  .job{
+    border:2px solid var(--line);border-radius:12px;padding:18px;margin-top:18px;
+    background:#FFFDFC;
+  }
+  .job h3{font-size:18px;color:var(--red);font-weight:900;margin-bottom:4px;letter-spacing:.5px;text-transform:uppercase}
+  .job .del{float:right}
+
+  .ai-note{
+    background:var(--gold-soft);border-left:5px solid var(--gold);
+    padding:12px 14px;border-radius:0 10px 10px 0;font-size:15px;margin:14px 0;
+  }
+  .err{
+    background:var(--red-soft);border-left:5px solid var(--red);
+    padding:12px 14px;border-radius:0 10px 10px 0;font-size:15px;margin:14px 0;color:var(--red-dark);
+    display:none;
+  }
+  .spin{display:inline-block;width:16px;height:16px;border:3px solid #7A5200;border-top-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spin{animation:none}}
+
+  /* ---------- Resume preview (mirrors the handout) ---------- */
+  .resume{
+    background:#fff;color:#1a1a1a;border:1px solid #ddd;
+    padding:0;margin-top:20px;font-size:14.5px;line-height:1.45;
+    box-shadow:0 3px 14px rgba(0,0,0,.12);
+  }
+  .r-head{background:var(--red);color:#fff;padding:22px 28px}
+  .r-head .r-name{font-size:30px;font-weight:900;letter-spacing:-.5px}
+  .r-head .r-title{font-style:italic;font-weight:700;font-size:15px;margin-top:2px}
+  .r-head .r-contact{font-size:13px;margin-top:6px;opacity:.95}
+  .r-body{padding:22px 28px}
+  .r-sec{
+    color:var(--red);font-weight:900;font-size:15px;letter-spacing:1px;
+    border-bottom:2px solid var(--red);padding-bottom:3px;margin:20px 0 10px;
+    text-transform:uppercase;
+  }
+  .r-sec:first-child{margin-top:0}
+  .r-skills{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #e3e3e3}
+  .r-skills div{padding:8px 10px;font-size:13px;border:1px solid #efe9e9;background:#fdfafa}
+  @media(max-width:560px){.r-skills{grid-template-columns:1fr 1fr}}
+  .r-job{margin-bottom:14px}
+  .r-job .jt{font-weight:900;font-size:15px}
+  .r-job .jm{color:#777;font-size:13px;margin-bottom:4px}
+  .r-job ul{margin-left:20px}
+  .r-job li{margin-bottom:3px}
+  .r-edu p{margin-bottom:4px}
+
+  .finish-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+  .finish-actions .btn,.finish-actions .btn-ghost{flex:1;min-width:200px;text-align:center}
+
+  /* ---------- Print: only the resume ---------- */
+  @media print{
+    body *{visibility:hidden}
+    #resumePrint,#resumePrint *{visibility:visible}
+    #resumePrint{position:absolute;left:0;top:0;width:100%;margin:0;border:none;box-shadow:none}
+    .r-head{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-badge">RCCB</div>
+    <h1>Reyes Coca-Cola Bottling<small>Career Development Day · Resume Builder</small></h1>
+  </div>
+  <div class="tagline">Your next step starts here.</div>
+</div>
+
+<div class="caps" id="caps"></div>
+
+<div class="wrap">
+  <div class="card" id="app"></div>
+</div>
+
+<script>
+"use strict";
+
+/* ================= STATE ================= */
+const R = {
+  name:"", title:"", city:"", phone:"", email:"", linkedin:"",
+  jobs:[ newJob() ],
+  skills:[],
+  edu:"", certs:"",
+  summary:""
+};
+function newJob(){ return {title:"",company:"",city:"",dates:"",plain:"",bullets:""}; }
+
+const SKILL_BANK = [
+  "Route Sales & Account Management","Forklift Certified (OSHA-10)","CDL Class A — Licensed",
+  "CDL Class B — Licensed","Warehouse Operations","Merchandising & Display Building",
+  "Inventory Control & Cycle Counts","Cold Chain Handling","SAP ERP","Salesforce CRM",
+  "Pallet Jack / Order Picking","DOT & Safety Compliance","Customer Service",
+  "Team Leadership & Coaching","Cash & Invoice Handling","Bilingual: English/Spanish",
+  "Delivery & Logistics","Equipment Maintenance","Quality Control","Production Line Operations"
+];
+
+const STEPS = ["Start","About You","Your Jobs","Skills","School & Certs","Summary","Finish"];
+let step = 0;
+
+/* ================= CONFIG — set these before publishing =================
+   AI_FLOW_URL    : Power Automate flow URL ("When an HTTP request is received")
+                    that runs AI Builder "Create text with GPT" and returns the
+                    generated text in a Response action.
+   EMAIL_FLOW_URL : Power Automate flow URL that sends the resume via
+                    Office 365 Outlook "Send an email (V2)".
+                    Leave "" to fall back to a plain mailto: link.
+   APP_SECRET     : must match the Condition check inside both flows.
+========================================================================== */
+const AI_FLOW_URL    = "https://a477fe69c32a4af79331a1752086c6.34.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/f146fe7f63154969be51ff6ccb4018b8/triggers/manual/paths/invoke?api-version=1 ";
+const EMAIL_FLOW_URL = "";
+const APP_SECRET     = "rccb-careerday-2026";
+
+/* ================= AI HELPER (via Power Automate) ================= */
+async function callAI(prompt){
+  if(!AI_FLOW_URL) throw new Error("AI_FLOW_URL is not set — see CONFIG at the top of the script.");
+  // Sent as text/plain so the browser treats it as a "simple request" (no CORS
+  // preflight). The flow parses it with json(triggerBody()).
+  const res = await fetch(AI_FLOW_URL,{
+    method:"POST",
+    headers:{"Content-Type":"text/plain"},
+    body:JSON.stringify({secret:APP_SECRET,prompt:prompt})
+  });
+  if(!res.ok) throw new Error("Flow "+res.status);
+  return (await res.text()).trim();
+}
+function showErr(id,msg){
+  const e=document.getElementById(id);
+  if(e){e.textContent=msg||"Something went wrong. Please try again.";e.style.display="block";}
+}
+function busy(btn,on){
+  if(!btn) return;
+  if(on){ btn.dataset.label=btn.innerHTML; btn.disabled=true; btn.innerHTML='<span class="spin"></span> Working…'; }
+  else { btn.disabled=false; btn.innerHTML=btn.dataset.label; }
+}
+
+/* ================= RENDER ================= */
+function renderCaps(){
+  const c=document.getElementById("caps");
+  c.innerHTML=STEPS.map((s,i)=>`
+    <div class="cap ${i<step?'done':''} ${i===step?'now':''}">
+      <div class="disc" data-n="${i+1}"></div><div class="lbl">${s}</div>
+    </div>`).join("");
+}
+
+function go(n){
+  saveStep();
+  step=Math.max(0,Math.min(STEPS.length-1,n));
+  render();
+  window.scrollTo({top:0});
+}
+
+function render(){
+  renderCaps();
+  const app=document.getElementById("app");
+  app.innerHTML=[welcome,aboutYou,jobsStep,skillsStep,eduStep,summaryStep,finishStep][step]();
+  if(step===6) buildResume();
+}
+
+/* ---------- Step 0: Welcome ---------- */
+function welcome(){ return `
+  <div class="eyebrow">Welcome</div>
+  <h2>Let's build your resume.</h2>
+  <p class="help">This tool walks you through it, one step at a time. You don't need to be a great writer — just answer in your own words, and our writing helper will make it sound professional and fix any spelling.</p>
+  <div class="ai-note">✨ <b>Look for the gold buttons.</b> They use AI to write and polish things for you. You can always change what it writes.</div>
+  <p class="help">It takes about 10 minutes. At the end you can email the resume to yourself or save it as a PDF.</p>
+  <div class="nav"><button class="btn" onclick="go(1)">Start my resume →</button></div>`;
+}
+
+/* ---------- Step 1: About You ---------- */
+function aboutYou(){ return `
+  <div class="eyebrow">Step 1</div>
+  <h2>About you</h2>
+  <p class="help">This goes at the top of your resume so employers can reach you.</p>
+  <label>Your full name</label>
+  <input type="text" id="f-name" value="${esc(R.name)}" placeholder="Alex M. Rivera">
+  <label>What kind of job are you looking for?</label>
+  <input type="text" id="f-title" value="${esc(R.title)}" placeholder="Warehouse, Driver, Merchandiser…">
+  <div class="hint">It's OK to keep it simple. Example: "Delivery Driver" or "Warehouse Worker".</div>
+  <div class="row2">
+    <div><label>City &amp; state</label><input type="text" id="f-city" value="${esc(R.city)}" placeholder="Los Angeles, CA"></div>
+    <div><label>Phone number</label><input type="tel" id="f-phone" value="${esc(R.phone)}" placeholder="(213) 555-0192"></div>
+  </div>
+  <label>Your email address</label>
+  <input type="email" id="f-email" value="${esc(R.email)}" placeholder="alex.rivera@email.com">
+  <div class="hint">We'll also use this to email the finished resume to you.</div>
+  <label>LinkedIn <span class="opt">(optional — skip if you don't have one)</span></label>
+  <input type="text" id="f-linkedin" value="${esc(R.linkedin)}" placeholder="linkedin.com/in/alexrivera">
+  <div class="nav">
+    <button class="btn-ghost" onclick="go(0)">← Back</button>
+    <button class="btn" onclick="go(2)">Next: Your jobs →</button>
+  </div>`;
+}
+
+/* ---------- Step 2: Jobs ---------- */
+function jobsStep(){ return `
+  <div class="eyebrow">Step 2</div>
+  <h2>Your work history</h2>
+  <p class="help">Start with your newest job. For each one, just tell us what you did in plain words — the gold button turns it into professional resume lines.</p>
+  <div id="jobs">${R.jobs.map(jobCard).join("")}</div>
+  <div style="margin-top:16px"><button class="btn-ghost" onclick="addJob()">+ Add another job</button></div>
+  <div class="nav">
+    <button class="btn-ghost" onclick="go(1)">← Back</button>
+    <button class="btn" onclick="go(3)">Next: Skills →</button>
+  </div>`;
+}
+
+function jobCard(j,i){ return `
+  <div class="job" data-i="${i}">
+    <h3>Job ${i+1} ${R.jobs.length>1?`<button class="btn-link del" onclick="delJob(${i})">Remove</button>`:""}</h3>
+    <div class="row2">
+      <div><label>Job title</label><input type="text" id="j-title-${i}" value="${esc(j.title)}" placeholder="Route Sales Representative"></div>
+      <div><label>Company</label><input type="text" id="j-company-${i}" value="${esc(j.company)}" placeholder="Reyes Coca-Cola Bottling"></div>
+    </div>
+    <div class="row2">
+      <div><label>City &amp; state</label><input type="text" id="j-city-${i}" value="${esc(j.city)}" placeholder="Los Angeles, CA"></div>
+      <div><label>Dates</label><input type="text" id="j-dates-${i}" value="${esc(j.dates)}" placeholder="March 2019 – Present"></div>
+    </div>
+    <label>What did you do at this job? (your own words is fine)</label>
+    <textarea id="j-plain-${i}" placeholder="Example: i drove a truck and delivered soda to about 80 stores. i stocked shelves and built displays. never had an accident in 5 years.">${esc(j.plain)}</textarea>
+    <div style="margin-top:10px">
+      <button class="btn-ai" onclick="writeBullets(${i},this)">✨ Turn my words into resume lines</button>
+    </div>
+    <div class="err" id="err-j-${i}"></div>
+    <label style="margin-top:14px">Your resume lines <span class="opt">(one per line — you can edit these)</span></label>
+    <textarea id="j-bullets-${i}" placeholder="Your professional bullet points will show up here.">${esc(j.bullets)}</textarea>
+  </div>`;
+}
+
+function addJob(){ saveStep(); R.jobs.push(newJob()); render(); }
+function delJob(i){ saveStep(); R.jobs.splice(i,1); render(); }
+
+async function writeBullets(i,btn){
+  saveStep();
+  const j=R.jobs[i];
+  if(!j.plain.trim()){ showErr("err-j-"+i,"First, type a few words about what you did at this job."); return; }
+  busy(btn,true);
+  try{
+    const txt = await callAI(
+`You are helping a frontline beverage-industry worker write resume bullet points. They wrote this plain description of their job (it may have spelling mistakes — that's OK):
+
+Job title: ${j.title||"(not given)"}
+Company: ${j.company||"(not given)"}
+What they wrote: "${j.plain}"
+
+Rewrite this as 3-5 professional resume bullet points. Rules:
+- Start each bullet with a strong action verb (Managed, Delivered, Operated, Trained, Reduced...)
+- Keep any numbers they mentioned; do NOT invent numbers or facts they did not say
+- Fix all spelling and grammar
+- Each bullet on its own line, no dashes or bullet symbols, no extra commentary
+Respond with ONLY the bullet lines, nothing else.`);
+    document.getElementById("j-bullets-"+i).value = txt;
+    R.jobs[i].bullets = txt;
+  }catch(e){ showErr("err-j-"+i, e.message.includes("AI_FLOW_URL")?e.message:null); }
+  busy(btn,false);
+}
+
+/* ---------- Step 3: Skills ---------- */
+function skillsStep(){ return `
+  <div class="eyebrow">Step 3</div>
+  <h2>Your skills</h2>
+  <p class="help">Tap every skill you have. Pick 9 to 15 if you can — job websites scan for these words.</p>
+  <div class="chips">${SKILL_BANK.map(s=>`
+    <button class="chip ${R.skills.includes(s)?'on':''}" onclick="toggleSkill(this,'${esc(s).replace(/'/g,"\\'")}')">${esc(s)}</button>`).join("")}
+  </div>
+  <label style="margin-top:22px">Have a skill that's not listed? Type it and press Add.</label>
+  <div style="display:flex;gap:10px">
+    <input type="text" id="f-skill" placeholder="Example: Spanish, baking, plumbing…" style="flex:1">
+    <button class="btn-ghost" onclick="addSkill()">Add</button>
+  </div>
+  <p class="hint" style="margin-top:8px">Picked so far: <b id="skillCount">${R.skills.length}</b></p>
+  <div class="nav">
+    <button class="btn-ghost" onclick="go(2)">← Back</button>
+    <button class="btn" onclick="go(4)">Next: School &amp; certs →</button>
+  </div>`;
+}
+function toggleSkill(el,s){
+  const k=R.skills.indexOf(s);
+  if(k>-1){R.skills.splice(k,1);el.classList.remove("on");}
+  else {R.skills.push(s);el.classList.add("on");}
+  document.getElementById("skillCount").textContent=R.skills.length;
+}
+function addSkill(){
+  const inp=document.getElementById("f-skill");
+  const v=inp.value.trim();
+  if(!v) return;
+  if(!R.skills.includes(v)) R.skills.push(v);
+  inp.value="";
+  render();
+}
+
+/* ---------- Step 4: Education ---------- */
+function eduStep(){ return `
+  <div class="eyebrow">Step 4</div>
+  <h2>School &amp; certifications</h2>
+  <p class="help">List your highest schooling first. If you didn't finish, that's OK — you can list a high school or any classes you took.</p>
+  <label>School / degree</label>
+  <textarea id="f-edu" placeholder="Example: High School Diploma — Garfield High School, 2014">${esc(R.edu)}</textarea>
+  <label>Licenses &amp; certifications <span class="opt">(optional)</span></label>
+  <textarea id="f-certs" placeholder="Example: Forklift Certification 2018, CDL Class B, OSHA-10">${esc(R.certs)}</textarea>
+  <div class="hint">Things like a CDL, forklift card, OSHA, food handler card, ServSafe…</div>
+  <div class="nav">
+    <button class="btn-ghost" onclick="go(3)">← Back</button>
+    <button class="btn" onclick="go(5)">Next: Summary →</button>
+  </div>`;
+}
+
+/* ---------- Step 5: Summary ---------- */
+function summaryStep(){ return `
+  <div class="eyebrow">Step 5</div>
+  <h2>Your professional summary</h2>
+  <p class="help">This is the short paragraph at the top of your resume. The easiest way: press the gold button and we'll write it from everything you've entered.</p>
+  <div style="margin-bottom:6px">
+    <button class="btn-ai" onclick="writeSummary(this)">✨ Write my summary for me</button>
+    <button class="btn-ai" onclick="fixSummary(this)" style="margin-left:8px">✨ Fix my spelling &amp; grammar</button>
+  </div>
+  <div class="err" id="err-sum"></div>
+  <label>Summary <span class="opt">(3–5 sentences)</span></label>
+  <textarea id="f-summary" style="min-height:150px" placeholder="Press the gold button above, or write it yourself.">${esc(R.summary)}</textarea>
+  <div class="nav">
+    <button class="btn-ghost" onclick="go(4)">← Back</button>
+    <button class="btn" onclick="go(6)">See my resume →</button>
+  </div>`;
+}
+
+async function writeSummary(btn){
+  saveStep();
+  busy(btn,true);
+  try{
+    const txt = await callAI(
+`Write a professional resume summary (3-5 sentences, first sentence leads with their job title and experience) for this frontline worker. Use ONLY the facts below — do not invent numbers, years, or achievements they did not state. Fix spelling. Respond with ONLY the summary paragraph, no commentary.
+
+Target job: ${R.title||"frontline role"}
+Skills: ${R.skills.join(", ")||"(none listed)"}
+Work history:
+${R.jobs.map(j=>`- ${j.title} at ${j.company} (${j.dates}): ${j.bullets||j.plain}`).join("\n")}
+Education/certs: ${R.edu} ${R.certs}`);
+    document.getElementById("f-summary").value=txt;
+    R.summary=txt;
+  }catch(e){ showErr("err-sum", e.message.includes("AI_FLOW_URL")?e.message:null); }
+  busy(btn,false);
+}
+
+async function fixSummary(btn){
+  saveStep();
+  if(!R.summary.trim()){ showErr("err-sum","Type your summary first, then press this to clean it up."); return; }
+  busy(btn,true);
+  try{
+    const txt = await callAI(
+`Fix the spelling and grammar in this resume summary and make it sound professional. Keep the person's meaning and facts exactly the same — do not add anything new. Respond with ONLY the corrected text.
+
+"${R.summary}"`);
+    document.getElementById("f-summary").value=txt;
+    R.summary=txt;
+  }catch(e){ showErr("err-sum", e.message.includes("AI_FLOW_URL")?e.message:null); }
+  busy(btn,false);
+}
+
+/* ---------- Step 6: Finish ---------- */
+function finishStep(){ return `
+  <div class="eyebrow">Step 6</div>
+  <h2>Here's your resume! 🎉</h2>
+  <p class="help">Check it over. To change anything, use the Back button. When it looks good, email it to yourself or save it as a PDF.</p>
+  <div class="finish-actions">
+    <button class="btn" onclick="emailResume()">📧 Email it to me</button>
+    <button class="btn-ghost" onclick="window.print()">🖨 Print / Save as PDF</button>
+  </div>
+  <p class="hint" style="margin-top:10px">Tip: "Print / Save as PDF" makes the nicest copy to attach to job applications. The email option sends the text so you always have it.</p>
+  <div class="resume" id="resumePrint"></div>
+  <div class="nav">
+    <button class="btn-ghost" onclick="go(5)">← Back to edit</button>
+    <button class="btn-ghost" onclick="startOver()">Start a new resume</button>
+  </div>`;
+}
+
+function startOver(){
+  if(confirm("Start over? This clears everything you typed.")){ location.reload(); }
+}
+
+function bulletsOf(j){ return (j.bullets||"").split("\n").map(s=>s.trim()).filter(Boolean); }
+
+function buildResume(){
+  const el=document.getElementById("resumePrint");
+  const contact=[R.city,R.phone,R.email,R.linkedin].filter(Boolean).join("  •  ");
+  el.innerHTML=`
+    <div class="r-head">
+      <div class="r-name">${esc(R.name)||"Your Name"}</div>
+      ${R.title?`<div class="r-title">${esc(R.title)}</div>`:""}
+      <div class="r-contact">${esc(contact)}</div>
+    </div>
+    <div class="r-body">
+      ${R.summary?`<div class="r-sec">Professional Summary</div><p>${esc(R.summary)}</p>`:""}
+      ${R.skills.length?`<div class="r-sec">Core Competencies</div>
+        <div class="r-skills">${R.skills.map(s=>`<div>${esc(s)}</div>`).join("")}</div>`:""}
+      ${R.jobs.some(j=>j.title||j.company)?`<div class="r-sec">Professional Experience</div>`+
+        R.jobs.filter(j=>j.title||j.company).map(j=>`
+          <div class="r-job">
+            <div class="jt">${esc(j.title)}</div>
+            <div class="jm">${esc([j.company,j.city,j.dates].filter(Boolean).join(" | "))}</div>
+            ${bulletsOf(j).length?`<ul>${bulletsOf(j).map(b=>`<li>${esc(b.replace(/^[-•]\s*/,""))}</li>`).join("")}</ul>`:""}
+          </div>`).join(""):""}
+      ${(R.edu||R.certs)?`<div class="r-sec">Education &amp; Certifications</div>
+        <div class="r-edu">${R.edu?`<p><b>${esc(R.edu)}</b></p>`:""}${R.certs?`<p>${esc(R.certs)}</p>`:""}</div>`:""}
+    </div>`;
+}
+
+function plainTextResume(){
+  const L=[];
+  L.push(R.name.toUpperCase(), R.title, [R.city,R.phone,R.email,R.linkedin].filter(Boolean).join(" • "), "");
+  if(R.summary){ L.push("PROFESSIONAL SUMMARY","-------------------",R.summary,""); }
+  if(R.skills.length){ L.push("CORE COMPETENCIES","-----------------",R.skills.join(" | "),""); }
+  const jobs=R.jobs.filter(j=>j.title||j.company);
+  if(jobs.length){
+    L.push("PROFESSIONAL EXPERIENCE","-----------------------");
+    jobs.forEach(j=>{
+      L.push(j.title, [j.company,j.city,j.dates].filter(Boolean).join(" | "));
+      bulletsOf(j).forEach(b=>L.push("• "+b.replace(/^[-•]\s*/,"")));
+      L.push("");
+    });
+  }
+  if(R.edu||R.certs){ L.push("EDUCATION & CERTIFICATIONS","--------------------------"); if(R.edu)L.push(R.edu); if(R.certs)L.push(R.certs); }
+  return L.filter(x=>x!==undefined).join("\n");
+}
+
+/* Self-contained HTML with inline styles — survives email clients and the
+   OneDrive "Convert file" → PDF action in the flow. */
+function buildEmailHtml(){
+  const RED="#C8102E";
+  const sec=t=>`<div style="color:${RED};font-weight:900;font-size:15px;letter-spacing:1px;border-bottom:2px solid ${RED};padding-bottom:3px;margin:20px 0 10px;text-transform:uppercase;font-family:Helvetica,Arial,sans-serif">${t}</div>`;
+  const jobs=R.jobs.filter(j=>j.title||j.company);
+  return `<div style="font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.45;color:#1a1a1a;max-width:740px">
+    <div style="background:${RED};color:#ffffff;padding:22px 28px">
+      <div style="font-size:28px;font-weight:900">${esc(R.name)}</div>
+      ${R.title?`<div style="font-style:italic;font-weight:700;font-size:15px">${esc(R.title)}</div>`:""}
+      <div style="font-size:13px;margin-top:6px">${esc([R.city,R.phone,R.email,R.linkedin].filter(Boolean).join("  •  "))}</div>
+    </div>
+    <div style="padding:22px 28px">
+      ${R.summary?sec("Professional Summary")+`<p style="margin:0">${esc(R.summary)}</p>`:""}
+      ${R.skills.length?sec("Core Competencies")+`<table cellpadding="6" cellspacing="0" style="border:1px solid #e3e3e3;width:100%;font-size:13px"><tr>${R.skills.map((s,i)=>(i&&i%3===0?'</tr><tr>':'')+`<td style="border:1px solid #efe9e9;background:#fdfafa">${esc(s)}</td>`).join("")}</tr></table>`:""}
+      ${jobs.length?sec("Professional Experience")+jobs.map(j=>`
+        <div style="margin-bottom:14px">
+          <div style="font-weight:900;font-size:15px">${esc(j.title)}</div>
+          <div style="color:#777;font-size:13px;margin-bottom:4px">${esc([j.company,j.city,j.dates].filter(Boolean).join(" | "))}</div>
+          <ul style="margin:0 0 0 20px;padding:0">${bulletsOf(j).map(b=>`<li style="margin-bottom:3px">${esc(b.replace(/^[-•]\s*/,""))}</li>`).join("")}</ul>
+        </div>`).join(""):""}
+      ${(R.edu||R.certs)?sec("Education &amp; Certifications")+(R.edu?`<p style="margin:0 0 4px"><b>${esc(R.edu)}</b></p>`:"")+(R.certs?`<p style="margin:0">${esc(R.certs)}</p>`:""):""}
+    </div></div>`;
+}
+
+async function emailResume(){
+  if(!R.email){ alert("Go back to Step 1 and add your email address first."); return; }
+  if(!EMAIL_FLOW_URL){ mailtoFallback(); return; }
+  const btn=event&&event.target;
+  busy(btn,true);
+  try{
+    await fetch(EMAIL_FLOW_URL,{
+      method:"POST",
+      mode:"no-cors",                       // fire-and-forget
+      headers:{"Content-Type":"text/plain"},// simple request, no preflight
+      body:JSON.stringify({
+        secret:APP_SECRET,
+        email:R.email,
+        name:R.name,
+        resumeHtml:buildEmailHtml(),
+        resumeText:plainTextResume()
+      })
+    });
+    alert("Sent! Check your inbox in a minute or two. ✉️");
+  }catch(e){
+    alert("That didn't go through. Opening your email app instead…");
+    mailtoFallback();
+  }
+  busy(btn,false);
+}
+
+function mailtoFallback(){
+  const to=encodeURIComponent(R.email||"");
+  const sub=encodeURIComponent("My Resume — "+(R.name||"Reyes Resume Builder"));
+  const body=encodeURIComponent(plainTextResume()+"\n\n(Made with the Reyes Coca-Cola Bottling Resume Builder. Tip: use Print / Save as PDF in the builder for a formatted copy to attach.)");
+  window.location.href=`mailto:${to}?subject=${sub}&body=${body}`;
+}
+
+/* ================= SAVE / UTIL ================= */
+function val(id){ const e=document.getElementById(id); return e?e.value.trim():null; }
+function saveStep(){
+  if(step===1){
+    R.name=val("f-name")??R.name; R.title=val("f-title")??R.title;
+    R.city=val("f-city")??R.city; R.phone=val("f-phone")??R.phone;
+    R.email=val("f-email")??R.email; R.linkedin=val("f-linkedin")??R.linkedin;
+  }
+  if(step===2){
+    R.jobs.forEach((j,i)=>{
+      j.title=val(`j-title-${i}`)??j.title; j.company=val(`j-company-${i}`)??j.company;
+      j.city=val(`j-city-${i}`)??j.city; j.dates=val(`j-dates-${i}`)??j.dates;
+      j.plain=val(`j-plain-${i}`)??j.plain; j.bullets=val(`j-bullets-${i}`)??j.bullets;
+    });
+  }
+  if(step===4){ R.edu=val("f-edu")??R.edu; R.certs=val("f-certs")??R.certs; }
+  if(step===5){ R.summary=val("f-summary")??R.summary; }
+}
+function esc(s){ return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+render();
+</script>
+</body>
+</html>
